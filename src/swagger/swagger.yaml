@@ -1,0 +1,203 @@
+openapi: 3.0.0
+
+info:
+  title: Inventory Reservation API
+  version: 1.0.0
+  description: Inventory Reservation System API
+
+servers:
+  - url: http://localhost:5000/api
+
+tags:
+  - name: Products
+  - name: Reservations
+
+components:
+  schemas:
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        sku:
+          type: string
+        total_quantity:
+          type: integer
+        available_quantity:
+          type: integer
+
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: string
+        product_id:
+          type: string
+        quantity:
+          type: integer
+        status:
+          type: string
+          enum:
+            - PENDING
+            - CONFIRMED
+            - RELEASED
+            - EXPIRED
+        expires_at:
+          type: string
+          format: date-time
+
+paths:
+
+  /products:
+
+    post:
+      tags:
+        - Products
+      summary: Create Product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - sku
+                - total_quantity
+              properties:
+                name:
+                  type: string
+                sku:
+                  type: string
+                total_quantity:
+                  type: integer
+
+      responses:
+        201:
+          description: Product created
+
+    get:
+      tags:
+        - Products
+      summary: Get Products
+      responses:
+        200:
+          description: Product list
+
+  /products/{id}:
+
+    get:
+      tags:
+        - Products
+      summary: Get Product By ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+
+      responses:
+        200:
+          description: Product details
+
+  /reservations:
+
+    post:
+      tags:
+        - Reservations
+      summary: Create Reservation
+
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - product_id
+                - quantity
+              properties:
+                product_id:
+                  type: string
+                quantity:
+                  type: integer
+
+      responses:
+        201:
+          description: Reservation created
+
+  /reservations/{id}:
+
+    get:
+      tags:
+        - Reservations
+      summary: Get Reservation By ID
+
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+
+      responses:
+        200:
+          description: Reservation details
+
+  /reservations/{id}/confirm:
+
+    post:
+      tags:
+        - Reservations
+      summary: Confirm Reservation
+
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+
+      responses:
+        200:
+          description: Reservation confirmed
+
+  /reservations/{id}/release:
+
+    post:
+      tags:
+        - Reservations
+      summary: Release Reservation
+
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+
+      responses:
+        200:
+          description: Reservation released
+
+  /reservations/expire:
+
+    post:
+      tags:
+        - Reservations
+      summary: Expire Reservations
+
+      responses:
+        200:
+          description: Expired reservations processed
